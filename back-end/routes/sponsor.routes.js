@@ -7,6 +7,8 @@ const {
 const SponsorController = require('../controllers/sponsor.controller');
 const AuthController = require('../controllers/auth.controller');
 
+const admin = [AuthController.checkAuth, AuthController.checkAdmin];
+
 const rules = (optional) => {
     const field = (chain) => optional ? chain.optional() : chain;
     return [
@@ -24,19 +26,19 @@ const rules = (optional) => {
 };
 
 router.route('/')
-    .get(AuthController.checkAuth, SponsorController.get)
-    .post(AuthController.checkAuth, rules(false), SponsorController.create);
+    .get(admin, SponsorController.get)
+    .post(admin, rules(false), SponsorController.create);
 
 router.route('/deactivate/:id')
-    .put(AuthController.checkAuth, [param('id').isMongoId()], SponsorController.deactivate);
+    .put(admin, [param('id').isMongoId()], SponsorController.deactivate);
 
 router.route('/activate/:id')
-    .put(AuthController.checkAuth, [param('id').isMongoId()], SponsorController.activate);
+    .put(admin, [param('id').isMongoId()], SponsorController.activate);
 
 router.route('/:id')
-    .get(AuthController.checkAuth, [param('id').isMongoId()], SponsorController.getOne)
-    .put(AuthController.checkAuth, [param('id').isMongoId(), ...rules(false)], SponsorController.update)
-    .patch(AuthController.checkAuth, [param('id').isMongoId(), ...rules(true)], SponsorController.patch)
-    .delete(AuthController.checkAuth, [param('id').isMongoId()], SponsorController.delete);
+    .get(admin, [param('id').isMongoId()], SponsorController.getOne)
+    .put(admin, [param('id').isMongoId(), ...rules(false)], SponsorController.update)
+    .patch(admin, [param('id').isMongoId(), ...rules(true)], SponsorController.patch)
+    .delete(admin, [param('id').isMongoId()], SponsorController.delete);
 
 module.exports = router;

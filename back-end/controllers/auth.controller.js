@@ -72,3 +72,8 @@ exports.checkAuth = (req, res, callback) => {
     });
 
 };
+
+exports.checkAdmin = (req, res, callback) => {
+    if (req.user.type !== "admin") return res.status(AuthMessages.error.e2.http).send(AuthMessages.error.e2);
+    return callback();
+};
