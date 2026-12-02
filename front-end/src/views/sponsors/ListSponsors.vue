@@ -7,6 +7,13 @@
         <b-col cols="2"></b-col>
         <b-col>
           <router-link
+            :to="{ name: 'addSponsor' }"
+            tag="button"
+            class="btn btn-outline-success mr-2 mt-2"
+          >
+            <i class="fas fa-plus-square"></i> ADICIONAR SPONSOR
+          </router-link>
+          <router-link
             :to="{ name: 'admin' }"
             tag="button"
             class="btn btn-outline-info mr-2 mt-2"

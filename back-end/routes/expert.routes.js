@@ -19,7 +19,7 @@ const rules = (optional) => {
         field(body('specialty')).isString().isLength({
             min: 2
         }),
-        body('photo').optional().isURL(),
+        body('photo').optional({ checkFalsy: true }).isURL(),
         body('bio').optional().isString().isLength({
             max: 300
         }),
