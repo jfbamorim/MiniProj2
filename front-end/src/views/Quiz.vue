@@ -91,9 +91,6 @@
         <b-col cols="1"></b-col>
       </b-row>
     </b-container>
-    <pre>
-    {{this.$data}}
-  </pre>
   </section>
 </template>
 
@@ -131,6 +128,7 @@ export default {
       }
     },
     evaluate() {
+      this.correctAnswers = 0;
       let i = 0;
       for (const question of this.quiz.questions) {
         const id = question.answers.filter(answer => answer.correct === true)[0]
