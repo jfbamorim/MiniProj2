@@ -6,7 +6,9 @@ module.exports = {
             question: 'questions',
             quiz: 'quizzes',
             user: 'users',
-            user_levels: "user_levels"
+            user_levels: "user_levels",
+            sponsor: 'animalec_sponsors',
+            expert: 'animalec_experts'
         }
     },
     auth: {
