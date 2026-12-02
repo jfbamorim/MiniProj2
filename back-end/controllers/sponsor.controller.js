@@ -1,8 +1,21 @@
 const Sponsor = require('../models/sponsor.model');
+const Animal = require('../models/animal.model');
 const {
     validationResult
 } = require('express-validator');
 const SponsorMessages = require('../messages/sponsor.messages');
+
+function checkAnimalsExist(ids, callback) {
+    if (!ids || ids.length === 0) return callback(null, true);
+    Animal.countDocuments({
+        _id: {
+            $in: ids
+        }
+    }, (error, count) => {
+        if (error) return callback(error);
+        callback(null, count === ids.length);
+    });
+}
 
 exports.get = (req, res) => {
     Sponsor.find({}).populate('animals', 'name').exec((error, sponsors) => {
@@ -36,19 +49,24 @@ exports.create = (req, res) => {
     const errors = validationResult(req).array();
     if (errors.length > 0) return res.status(406).send(errors);
 
-    new Sponsor({
-        name: req.body.name,
-        website: req.body.website,
-        logo: req.body.logo,
-        description: req.body.description,
-        animals: req.body.animals
-    }).save((error, sponsor) => {
+    checkAnimalsExist(req.body.animals, (error, exist) => {
         if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
-        const message = {
-            ...SponsorMessages.success.s0,
-            body: sponsor
-        };
-        return res.header('location', '/sponsors/' + sponsor._id).status(message.http).send(message);
+        if (!exist) return res.status(SponsorMessages.error.e2.http).send(SponsorMessages.error.e2);
+
+        new Sponsor({
+            name: req.body.name,
+            website: req.body.website,
+            logo: req.body.logo,
+            description: req.body.description,
+            animals: req.body.animals
+        }).save((error, sponsor) => {
+            if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
+            const message = {
+                ...SponsorMessages.success.s0,
+                body: sponsor
+            };
+            return res.header('location', '/sponsors/' + sponsor._id).status(message.http).send(message);
+        });
     });
 }
 
@@ -104,23 +122,28 @@ exports.update = (req, res) => {
     const errors = validationResult(req).array();
     if (errors.length > 0) return res.status(406).send(errors);
 
-    Sponsor.findById(req.params.id, (error, sponsor) => {
+    checkAnimalsExist(req.body.animals, (error, exist) => {
         if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
-        if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
+        if (!exist) return res.status(SponsorMessages.error.e2.http).send(SponsorMessages.error.e2);
 
-        sponsor.name = req.body.name;
-        sponsor.website = req.body.website;
-        sponsor.logo = req.body.logo;
-        sponsor.description = req.body.description;
-        sponsor.animals = req.body.animals || [];
-
-        sponsor.save((error, updated) => {
+        Sponsor.findById(req.params.id, (error, sponsor) => {
             if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
-            const message = {
-                ...SponsorMessages.success.s1,
-                body: updated
-            };
-            return res.status(message.http).send(message);
+            if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
+
+            sponsor.name = req.body.name;
+            sponsor.website = req.body.website;
+            sponsor.logo = req.body.logo;
+            sponsor.description = req.body.description;
+            sponsor.animals = req.body.animals || [];
+
+            sponsor.save((error, updated) => {
+                if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
+                const message = {
+                    ...SponsorMessages.success.s1,
+                    body: updated
+                };
+                return res.status(message.http).send(message);
+            });
         });
     });
 }
@@ -135,19 +158,24 @@ exports.patch = (req, res) => {
         if (req.body[field] !== undefined) changes[field] = req.body[field];
     });
 
-    Sponsor.findById(req.params.id, (error, sponsor) => {
+    checkAnimalsExist(changes.animals, (error, exist) => {
         if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
-        if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
+        if (!exist) return res.status(SponsorMessages.error.e2.http).send(SponsorMessages.error.e2);
 
-        sponsor.set(changes);
-
-        sponsor.save((error, updated) => {
+        Sponsor.findById(req.params.id, (error, sponsor) => {
             if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
-            const message = {
-                ...SponsorMessages.success.s1,
-                body: updated
-            };
-            return res.status(message.http).send(message);
+            if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
+
+            sponsor.set(changes);
+
+            sponsor.save((error, updated) => {
+                if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
+                const message = {
+                    ...SponsorMessages.success.s1,
+                    body: updated
+                };
+                return res.status(message.http).send(message);
+            });
         });
     });
 }

@@ -41,6 +41,11 @@ module.exports = {
             code: "ServerError",
             http: 500,
             type: "error"
+        },
+        e2: {
+            code: "AnimalNotFound",
+            http: 404,
+            type: "error"
         }
     }
 }
