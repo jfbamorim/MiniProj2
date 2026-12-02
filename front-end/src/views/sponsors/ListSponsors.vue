@@ -140,14 +140,19 @@ export default {
       });
     },
 
+    escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text || "";
+      return div.innerHTML;
+    },
     generateTemplate(sponsor) {
       let response = `
-          <h4>Website: ${sponsor.website}</h4>
-          <p>${sponsor.description || ""}</p>
+          <h4>Website: ${this.escapeHtml(sponsor.website)}</h4>
+          <p>${this.escapeHtml(sponsor.description)}</p>
           <p>Animais patrocinados:
         `;
       for (const animal of sponsor.animals) {
-        response += ` ${animal.name}`;
+        response += ` ${this.escapeHtml(animal.name)}`;
       }
       response += `</p>`;
       return response;
