@@ -6,7 +6,7 @@ const ExpertMessages = require('../messages/expert.messages');
 
 exports.get = (req, res) => {
     Expert.find({}).populate('animals', 'name').exec((error, experts) => {
-        if (error) throw error;
+        if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
         const message = {
             ...ExpertMessages.success.s2,
             body: experts
@@ -22,7 +22,7 @@ exports.getOne = (req, res) => {
     Expert.findOne({
         _id: req.params.id
     }).populate('animals', 'name').exec((error, expert) => {
-        if (error) throw error;
+        if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
         if (!expert) return res.status(ExpertMessages.error.e0.http).send(ExpertMessages.error.e0);
         const message = {
             ...ExpertMessages.success.s2,
@@ -44,7 +44,7 @@ exports.create = (req, res) => {
         bio: req.body.bio,
         animals: req.body.animals
     }).save((error, expert) => {
-        if (error) throw error;
+        if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
         const message = {
             ...ExpertMessages.success.s0,
             body: expert
@@ -58,7 +58,7 @@ exports.update = (req, res) => {
     if (errors.length > 0) return res.status(406).send(errors);
 
     Expert.findById(req.params.id, (error, expert) => {
-        if (error) throw error;
+        if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
         if (!expert) return res.status(ExpertMessages.error.e0.http).send(ExpertMessages.error.e0);
 
         expert.name = req.body.name;
@@ -69,7 +69,7 @@ exports.update = (req, res) => {
         expert.animals = req.body.animals || [];
 
         expert.save((error, updated) => {
-            if (error) throw error;
+            if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
             const message = {
                 ...ExpertMessages.success.s1,
                 body: updated
@@ -90,13 +90,13 @@ exports.patch = (req, res) => {
     });
 
     Expert.findById(req.params.id, (error, expert) => {
-        if (error) throw error;
+        if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
         if (!expert) return res.status(ExpertMessages.error.e0.http).send(ExpertMessages.error.e0);
 
         expert.set(changes);
 
         expert.save((error, updated) => {
-            if (error) throw error;
+            if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
             const message = {
                 ...ExpertMessages.success.s1,
                 body: updated
@@ -113,7 +113,7 @@ exports.delete = (req, res) => {
     Expert.deleteOne({
         _id: req.params.id
     }, (error, result) => {
-        if (error) throw error;
+        if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
         if (result.deletedCount <= 0) return res.status(ExpertMessages.error.e0.http).send(ExpertMessages.error.e0);
         return res.status(ExpertMessages.success.s3.http).send(ExpertMessages.success.s3);
     });
@@ -130,7 +130,7 @@ exports.activate = (req, res) => {
             active: true
         }
     }, (error, result) => {
-        if (error) throw error;
+        if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
         if (result.n <= 0) return res.status(ExpertMessages.error.e0.http).send(ExpertMessages.error.e0);
         return res.status(ExpertMessages.success.s6.http).send(ExpertMessages.success.s6);
     });
@@ -147,7 +147,7 @@ exports.deactivate = (req, res) => {
             active: false
         }
     }, (error, result) => {
-        if (error) throw error;
+        if (error) return res.status(ExpertMessages.error.e1.http).send(ExpertMessages.error.e1);
         if (result.n <= 0) return res.status(ExpertMessages.error.e0.http).send(ExpertMessages.error.e0);
         return res.status(ExpertMessages.success.s4.http).send(ExpertMessages.success.s4);
     });

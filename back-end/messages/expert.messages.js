@@ -36,6 +36,11 @@ module.exports = {
             code: "ExpertNotFound",
             http: 404,
             type: "error"
+        },
+        e1: {
+            code: "ServerError",
+            http: 500,
+            type: "error"
         }
     }
 }

@@ -6,7 +6,7 @@ const SponsorMessages = require('../messages/sponsor.messages');
 
 exports.get = (req, res) => {
     Sponsor.find({}).populate('animals', 'name').exec((error, sponsors) => {
-        if (error) throw error;
+        if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
         const message = {
             ...SponsorMessages.success.s2,
             body: sponsors
@@ -22,7 +22,7 @@ exports.getOne = (req, res) => {
     Sponsor.findOne({
         _id: req.params.id
     }).populate('animals', 'name').exec((error, sponsor) => {
-        if (error) throw error;
+        if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
         if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
         const message = {
             ...SponsorMessages.success.s2,
@@ -43,7 +43,7 @@ exports.create = (req, res) => {
         description: req.body.description,
         animals: req.body.animals
     }).save((error, sponsor) => {
-        if (error) throw error;
+        if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
         const message = {
             ...SponsorMessages.success.s0,
             body: sponsor
@@ -59,7 +59,7 @@ exports.delete = (req, res) => {
     Sponsor.deleteOne({
         _id: req.params.id
     }, (error, result) => {
-        if (error) throw error;
+        if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
         if (result.deletedCount <= 0) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
         return res.status(SponsorMessages.success.s3.http).send(SponsorMessages.success.s3);
     });
@@ -76,7 +76,7 @@ exports.activate = (req, res) => {
             active: true
         }
     }, (error, result) => {
-        if (error) throw error;
+        if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
         if (result.n <= 0) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
         return res.status(SponsorMessages.success.s6.http).send(SponsorMessages.success.s6);
     });
@@ -93,7 +93,7 @@ exports.deactivate = (req, res) => {
             active: false
         }
     }, (error, result) => {
-        if (error) throw error;
+        if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
         if (result.n <= 0) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
         return res.status(SponsorMessages.success.s4.http).send(SponsorMessages.success.s4);
     });
@@ -105,7 +105,7 @@ exports.update = (req, res) => {
     if (errors.length > 0) return res.status(406).send(errors);
 
     Sponsor.findById(req.params.id, (error, sponsor) => {
-        if (error) throw error;
+        if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
         if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
 
         sponsor.name = req.body.name;
@@ -115,7 +115,7 @@ exports.update = (req, res) => {
         sponsor.animals = req.body.animals || [];
 
         sponsor.save((error, updated) => {
-            if (error) throw error;
+            if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
             const message = {
                 ...SponsorMessages.success.s1,
                 body: updated
@@ -136,13 +136,13 @@ exports.patch = (req, res) => {
     });
 
     Sponsor.findById(req.params.id, (error, sponsor) => {
-        if (error) throw error;
+        if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
         if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
 
         sponsor.set(changes);
 
         sponsor.save((error, updated) => {
-            if (error) throw error;
+            if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
             const message = {
                 ...SponsorMessages.success.s1,
                 body: updated
