@@ -110,7 +110,7 @@ export default {
     fetchSponsors() {
       this.$store.dispatch(`sponsor/${FETCH_SPONSORS}`).then(
         () => {
-          this.sponsors = this.getSponsors;
+          this.sponsors = [...this.getSponsors];
         },
         err => {
           this.$alert(`${err.message}`, "Erro", "error");
