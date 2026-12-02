@@ -49,6 +49,16 @@
                 <td class="pt-4">{{ sponsor.name }}</td>
                 <td class="pt-4">{{ sponsor.website }}</td>
                 <td>
+                  <router-link
+                    :to="{
+                      name: 'editSponsor',
+                      params: { sponsorId: sponsor._id }
+                    }"
+                    tag="button"
+                    class="btn btn-outline-success mr-2 mt-2"
+                  >
+                    <i class="fas fa-edit"></i> EDITAR
+                  </router-link>
                   <button
                     @click="viewSponsor(sponsor._id)"
                     type="button"
