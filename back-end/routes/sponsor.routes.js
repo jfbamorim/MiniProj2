@@ -16,7 +16,7 @@ const rules = (optional) => {
             min: 2
         }),
         field(body('website')).isURL(),
-        body('logo').optional().isURL(),
+        body('logo').optional({ checkFalsy: true }).isURL(),
         body('description').optional().isString().isLength({
             max: 300
         }),
