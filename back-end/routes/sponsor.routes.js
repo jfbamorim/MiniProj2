@@ -7,20 +7,25 @@ const {
 const SponsorController = require('../controllers/sponsor.controller');
 const AuthController = require('../controllers/auth.controller');
 
-router.route('/')
-    .get(AuthController.checkAuth, SponsorController.get)
-    .post(AuthController.checkAuth, [
-        body('name').isString().isLength({
+const rules = (optional) => {
+    const field = (chain) => optional ? chain.optional() : chain;
+    return [
+        field(body('name')).isString().isLength({
             min: 2
         }),
-        body('website').isURL(),
+        field(body('website')).isURL(),
         body('logo').optional().isURL(),
         body('description').optional().isString().isLength({
             max: 300
         }),
         body('animals').optional().isArray(),
         body('animals.*').isMongoId()
-    ], SponsorController.create);
+    ];
+};
+
+router.route('/')
+    .get(AuthController.checkAuth, SponsorController.get)
+    .post(AuthController.checkAuth, rules(false), SponsorController.create);
 
 router.route('/deactivate/:id')
     .put(AuthController.checkAuth, [param('id').isMongoId()], SponsorController.deactivate);
@@ -30,6 +35,8 @@ router.route('/activate/:id')
 
 router.route('/:id')
     .get(AuthController.checkAuth, [param('id').isMongoId()], SponsorController.getOne)
+    .put(AuthController.checkAuth, [param('id').isMongoId(), ...rules(false)], SponsorController.update)
+    .patch(AuthController.checkAuth, [param('id').isMongoId(), ...rules(true)], SponsorController.patch)
     .delete(AuthController.checkAuth, [param('id').isMongoId()], SponsorController.delete);
 
 module.exports = router;

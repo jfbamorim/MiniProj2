@@ -98,3 +98,56 @@ exports.deactivate = (req, res) => {
         return res.status(SponsorMessages.success.s4.http).send(SponsorMessages.success.s4);
     });
 }
+
+
+exports.update = (req, res) => {
+    const errors = validationResult(req).array();
+    if (errors.length > 0) return res.status(406).send(errors);
+
+    Sponsor.findById(req.params.id, (error, sponsor) => {
+        if (error) throw error;
+        if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
+
+        sponsor.name = req.body.name;
+        sponsor.website = req.body.website;
+        sponsor.logo = req.body.logo;
+        sponsor.description = req.body.description;
+        sponsor.animals = req.body.animals || [];
+
+        sponsor.save((error, updated) => {
+            if (error) throw error;
+            const message = {
+                ...SponsorMessages.success.s1,
+                body: updated
+            };
+            return res.status(message.http).send(message);
+        });
+    });
+}
+
+exports.patch = (req, res) => {
+    const errors = validationResult(req).array();
+    if (errors.length > 0) return res.status(406).send(errors);
+
+    const fields = ['name', 'website', 'logo', 'description', 'animals'];
+    const changes = {};
+    fields.forEach((field) => {
+        if (req.body[field] !== undefined) changes[field] = req.body[field];
+    });
+
+    Sponsor.findById(req.params.id, (error, sponsor) => {
+        if (error) throw error;
+        if (!sponsor) return res.status(SponsorMessages.error.e0.http).send(SponsorMessages.error.e0);
+
+        sponsor.set(changes);
+
+        sponsor.save((error, updated) => {
+            if (error) throw error;
+            const message = {
+                ...SponsorMessages.success.s1,
+                body: updated
+            };
+            return res.status(message.http).send(message);
+        });
+    });
+}
