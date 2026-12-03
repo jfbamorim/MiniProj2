@@ -1,0 +1,120 @@
+<template>
+  <section class="page-section">
+    <b-container>
+      <HeaderPage title="Editar Expert" />
+
+      <!--FORM-->
+      <b-row>
+        <b-col cols="2"></b-col>
+        <b-col cols="8">
+          <form @submit.prevent="update">
+            <div class="form-group">
+              <input
+                v-model="expert.name"
+                type="text"
+                class="form-control form-control-lg"
+                id="txtName"
+                placeholder="escreve nome"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <input
+                v-model="expert.email"
+                type="email"
+                class="form-control form-control-lg"
+                id="txtEmail"
+                placeholder="escreve email"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <input
+                v-model="expert.specialty"
+                type="text"
+                class="form-control form-control-lg"
+                id="txtSpecialty"
+                placeholder="escreve especialidade"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <input
+                v-model="expert.photo"
+                type="url"
+                class="form-control form-control-lg"
+                id="txtPhoto"
+                placeholder="escreve link para foto"
+              />
+            </div>
+            <div class="form-group">
+              <textarea
+                id="txtBio"
+                class="form-control form-control-lg"
+                placeholder="escreve biografia"
+                cols="30"
+                rows="10"
+                v-model="expert.bio"
+              ></textarea>
+            </div>
+            <button type="submit" class="btn btn-outline-success btn-lg mr-2">
+              <i class="fas fa-edit"></i> ATUALIZAR
+            </button>
+            <router-link
+              :to="{ name: 'listExperts' }"
+              tag="button"
+              class="btn btn-outline-danger btn-lg"
+            >
+              <i class="fas fa-window-close"></i> CANCELAR
+            </router-link>
+          </form>
+        </b-col>
+        <b-col cols="2"></b-col>
+      </b-row>
+    </b-container>
+  </section>
+</template>
+
+<script>
+import { EDIT_EXPERT } from "@/store/experts/expert.constants";
+import HeaderPage from "@/components/HeaderPage.vue";
+import router from "@/router";
+import { mapGetters } from "vuex";
+
+export default {
+  name: "EditExpert",
+  components: {
+    HeaderPage
+  },
+  data: () => {
+    return {
+      expert: {}
+    };
+  },
+  computed: {
+    ...mapGetters("expert", ["getExpertById", "getMessage"])
+  },
+  methods: {
+    update() {
+      const payload = {
+        ...this.expert,
+        animals: (this.expert.animals || []).map(animal =>
+          typeof animal === "object" ? animal._id : animal
+        )
+      };
+      this.$store.dispatch(`expert/${EDIT_EXPERT}`, payload).then(
+        () => {
+          this.$alert(this.getMessage, "Expert atualizado!", "success");
+          router.push({ name: "listExperts" });
+        },
+        err => {
+          this.$alert(`${err.message}`, "Erro", "error");
+        }
+      );
+    }
+  },
+  created() {
+    this.expert = this.getExpertById(this.$route.params.expertId);
+  }
+};
+</script>

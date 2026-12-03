@@ -36,6 +36,11 @@
               iconName="handshake"
               title="Sponsors"
             />
+            <AdminOptionBox
+              routeName="listExperts"
+              iconName="user-md"
+              title="Experts"
+            />
           </b-card-group>
         </b-col>
         <b-col cols="4"></b-col>
