@@ -17,6 +17,7 @@ Tarefa 3.2 de Programação Web Avançada: o Animalec do livro a correr em local
 - **`_id` e `active` nunca vêm do corpo do pedido** — `active` só muda via `/activate/:id` e `/deactivate/:id`.
 - **Respostas**: copio as mensagens de cada pedido em vez de alterar um objeto partilhado, e a listagem não passa os parâmetros do pedido diretamente à base de dados.
 - **Animais associados**: ao criar ou atualizar um sponsor/expert, confirmo que cada id em `animals` corresponde mesmo a um animal existente antes de gravar — sem isso, dava para guardar referências para animais inexistentes.
+- **`activate`/`deactivate` sem botão na interface**: segui o mesmo padrão que o livro já usa em `animals` e `users` — o campo `active` e as rotas existem e funcionam, mas não há botão na listagem para isso, nem no livro nem aqui.
 
 ## API de sponsors
 
