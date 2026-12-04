@@ -17,6 +17,7 @@ async function request(method, path, token, payload) {
 
 export const expertService = {
   getExperts: token => request("GET", "/experts", token),
+  getExpert: (token, id) => request("GET", `/experts/${id}`, token),
   addExpert: (token, payload) => request("POST", "/experts", token, payload),
   editExpert: (token, payload) =>
     request("PUT", `/experts/${payload._id}`, token, payload),

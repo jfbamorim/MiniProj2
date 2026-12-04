@@ -1,6 +1,7 @@
 import sponsorService from "@/api/sponsor.service";
 import {
   FETCH_SPONSORS,
+  FETCH_SPONSOR,
   ADD_SPONSOR,
   EDIT_SPONSOR,
   REMOVE_SPONSOR,
@@ -33,10 +34,24 @@ const actions = {
       }
     );
   },
+  [FETCH_SPONSOR]: ({ commit, rootState }, id) => {
+    return sponsorService.getSponsor(rootState.auth.token, id).then(
+      res => {
+        return res;
+      },
+      err => {
+        commit(SET_MESSAGE, err.message);
+        throw err;
+      }
+    );
+  },
   [ADD_SPONSOR]: ({ commit, rootState }, payload) => {
     return sponsorService.addSponsor(rootState.auth.token, payload).then(
       res => {
-        commit(SET_MESSAGE, `O sponsor ${res.body.name} foi adicionado com sucesso!`);
+        commit(
+          SET_MESSAGE,
+          `O sponsor ${res.body.name} foi adicionado com sucesso!`
+        );
         return res;
       },
       err => {
@@ -48,7 +63,10 @@ const actions = {
   [EDIT_SPONSOR]: ({ commit, rootState }, payload) => {
     return sponsorService.editSponsor(rootState.auth.token, payload).then(
       res => {
-        commit(SET_MESSAGE, `O sponsor ${res.body.name} foi atualizado com sucesso!`);
+        commit(
+          SET_MESSAGE,
+          `O sponsor ${res.body.name} foi atualizado com sucesso!`
+        );
         return res;
       },
       err => {

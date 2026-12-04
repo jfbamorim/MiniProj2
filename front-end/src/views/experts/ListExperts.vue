@@ -130,7 +130,7 @@ export default {
       const expert = this.experts.find(expert => expert._id === id);
 
       this.$fire({
-        title: expert.name,
+        titleText: expert.name,
         html: this.generateTemplate(expert),
         imageUrl: expert.photo,
         imageWidth: 400,
@@ -164,10 +164,15 @@ export default {
         { confirmButtonText: "OK", cancelButtonText: "Cancelar" }
       ).then(
         () => {
-          this.$store.dispatch(`expert/${REMOVE_EXPERT}`, id).then(() => {
-            this.$alert(this.getMessage, "Expert removido!", "success");
-            this.fetchExperts();
-          });
+          this.$store.dispatch(`expert/${REMOVE_EXPERT}`, id).then(
+            () => {
+              this.$alert(this.getMessage, "Expert removido!", "success");
+              this.fetchExperts();
+            },
+            err => {
+              this.$alert(`${err.message}`, "Erro", "error");
+            }
+          );
         },
         () => {
           this.$alert("Remoção cancelada!", "Informação", "info");

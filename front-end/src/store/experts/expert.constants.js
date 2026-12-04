@@ -1,5 +1,6 @@
 // Actions
 export const FETCH_EXPERTS = "fetchExperts";
+export const FETCH_EXPERT = "fetchExpert";
 export const ADD_EXPERT = "addExpert";
 export const EDIT_EXPERT = "editExpert";
 export const REMOVE_EXPERT = "removeExpert";

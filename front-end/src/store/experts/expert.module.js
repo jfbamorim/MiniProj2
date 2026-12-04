@@ -1,6 +1,7 @@
 import expertService from "@/api/expert.service";
 import {
   FETCH_EXPERTS,
+  FETCH_EXPERT,
   ADD_EXPERT,
   EDIT_EXPERT,
   REMOVE_EXPERT,
@@ -24,6 +25,17 @@ const actions = {
     return expertService.getExperts(rootState.auth.token).then(
       res => {
         commit(SET_EXPERTS, res.body);
+        return res;
+      },
+      err => {
+        commit(SET_MESSAGE, err.message);
+        throw err;
+      }
+    );
+  },
+  [FETCH_EXPERT]: ({ commit, rootState }) => {
+    return expertService.getExpert(rootState.auth.token).then(
+      res => {
         return res;
       },
       err => {

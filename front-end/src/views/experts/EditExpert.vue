@@ -76,7 +76,7 @@
 </template>
 
 <script>
-import { EDIT_EXPERT } from "@/store/experts/expert.constants";
+import { EDIT_EXPERT, FETCH_EXPERT } from "@/store/experts/expert.constants";
 import HeaderPage from "@/components/HeaderPage.vue";
 import router from "@/router";
 import { mapGetters } from "vuex";
@@ -114,7 +114,21 @@ export default {
     }
   },
   created() {
-    this.expert = this.getExpertById(this.$route.params.expertId);
+    const found = this.getExpertById(this.$route.params.expertId);
+    if (found) {
+      this.expert = { ...found };
+      return;
+    }
+    this.$store
+      .dispatch(`expert/${FETCH_EXPERT}`, this.$route.params.expertId)
+      .then(
+        res => {
+          this.expert = { ...res.body };
+        },
+        err => {
+          this.$alert(`${err.message}`, "Erro", "error");
+        }
+      );
   }
 };
 </script>

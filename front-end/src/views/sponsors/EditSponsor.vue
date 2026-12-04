@@ -51,7 +51,7 @@
               <i class="fas fa-edit"></i> ATUALIZAR
             </button>
             <router-link
-              :to="{name: 'listSponsors'}"
+              :to="{ name: 'listSponsors' }"
               tag="button"
               class="btn btn-outline-danger btn-lg"
             >
@@ -66,7 +66,10 @@
 </template>
 
 <script>
-import { EDIT_SPONSOR } from "@/store/sponsors/sponsor.constants";
+import {
+  EDIT_SPONSOR,
+  FETCH_SPONSOR
+} from "@/store/sponsors/sponsor.constants";
 import HeaderPage from "@/components/HeaderPage.vue";
 import router from "@/router";
 import { mapGetters } from "vuex";
@@ -104,7 +107,21 @@ export default {
     }
   },
   created() {
-    this.sponsor = this.getSponsorById(this.$route.params.sponsorId);
+    const found = this.getSponsorById(this.$route.params.sponsorId);
+    if (found) {
+      this.sponsor = { ...found };
+      return;
+    }
+    this.$store
+      .dispatch(`sponsor/${FETCH_SPONSOR}`, this.$route.params.sponsorId)
+      .then(
+        res => {
+          this.sponsor = { ...res.body };
+        },
+        err => {
+          this.$alert(`${err.message}`, "Erro", "error");
+        }
+      );
   }
 };
 </script>

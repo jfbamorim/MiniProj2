@@ -131,7 +131,7 @@ export default {
       const sponsor = this.sponsors.find(sponsor => sponsor._id === id);
 
       this.$fire({
-        title: sponsor.name,
+        titleText: sponsor.name,
         html: this.generateTemplate(sponsor),
         imageUrl: sponsor.logo,
         imageWidth: 400,
@@ -165,10 +165,15 @@ export default {
         { confirmButtonText: "OK", cancelButtonText: "Cancelar" }
       ).then(
         () => {
-          this.$store.dispatch(`sponsor/${REMOVE_SPONSOR}`, id).then(() => {
-            this.$alert(this.getMessage, "Sponsor removido!", "success");
-            this.fetchSponsors();
-          });
+          this.$store.dispatch(`sponsor/${REMOVE_SPONSOR}`, id).then(
+            () => {
+              this.$alert(this.getMessage, "Sponsor removido!", "success");
+              this.fetchSponsors();
+            },
+            err => {
+              this.$alert(`${err.message}`, "Erro", "error");
+            }
+          );
         },
         () => {
           this.$alert("Remoção cancelada!", "Informação", "info");

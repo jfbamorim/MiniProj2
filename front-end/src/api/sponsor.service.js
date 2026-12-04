@@ -17,6 +17,7 @@ async function request(method, path, token, payload) {
 
 export const sponsorService = {
   getSponsors: token => request("GET", "/sponsors", token),
+  getSponsor: (token, id) => request("GET", `/sponsors/${id}`, token),
   addSponsor: (token, payload) => request("POST", "/sponsors", token, payload),
   editSponsor: (token, payload) =>
     request("PUT", `/sponsors/${payload._id}`, token, payload),
