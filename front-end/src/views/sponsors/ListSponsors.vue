@@ -133,7 +133,7 @@ export default {
     normalize(text) {
       return (text || "")
         .normalize("NFD")
-        .replace(/\p{Diacritic}/gu, "")
+        .replace(new RegExp("[\\u0300-\\u036f]", "g"), "")
         .toLowerCase();
     },
     fetchSponsors() {
