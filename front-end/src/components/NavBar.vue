@@ -41,6 +41,7 @@
             </div>
             <div v-else>
               <b-nav-item :to="{ name: 'admin' }">ADMIN</b-nav-item>
+              <b-nav-item @click="logout()">LOGOUT</b-nav-item>
             </div>
           </div>
           <div v-else>
@@ -53,7 +54,9 @@
 </template>
 
 <script>
+import { AUTH_LOGOUT_SUCCESS } from "@/store/auth/auth.constants";
 import { mapGetters } from "vuex";
+import router from "@/router";
 export default {
   computed: {
     ...mapGetters(["getUserLevelByPoints"]),
@@ -63,6 +66,24 @@ export default {
       "getUserType",
       "getProfile"
     ])
+  },
+  methods: {
+    logout() {
+      this.$confirm(
+        "Se sim, clique em OK",
+        "Queres mesmo sair do Animalec?",
+        "warning",
+        { confirmButtonText: "OK", cancelButtonText: "Cancelar" }
+      ).then(
+        () => {
+          this.$store.commit(`auth/${AUTH_LOGOUT_SUCCESS}`);
+          router.push({ name: "home" });
+        },
+        () => {
+          this.$alert("Estás de volta!", "Informação", "info");
+        }
+      );
+    }
   }
 };
 </script>
