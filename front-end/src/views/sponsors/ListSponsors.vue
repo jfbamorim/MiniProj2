@@ -24,6 +24,21 @@
         <b-col cols="2"></b-col>
       </b-row>
 
+      <!--PESQUISA-->
+      <b-row class="mb-3">
+        <b-col cols="2"></b-col>
+        <b-col>
+          <input
+            v-model="search"
+            type="text"
+            class="form-control"
+            id="txtSearch"
+            placeholder="pesquisar por nome"
+          />
+        </b-col>
+        <b-col cols="2"></b-col>
+      </b-row>
+
       <!--TABLE-->
       <b-row>
         <b-col cols="2"></b-col>
@@ -45,7 +60,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="sponsor of sponsors" :key="sponsor._id">
+              <tr v-for="sponsor of filteredSponsors" :key="sponsor._id">
                 <td class="pt-4">{{ sponsor.name }}</td>
                 <td class="pt-4">{{ sponsor.website }}</td>
                 <td>
@@ -100,13 +115,27 @@ export default {
   data: function() {
     return {
       sponsors: [],
-      sortType: 1
+      sortType: 1,
+      search: ""
     };
   },
   computed: {
-    ...mapGetters("sponsor", ["getSponsors", "getMessage"])
+    ...mapGetters("sponsor", ["getSponsors", "getMessage"]),
+    filteredSponsors() {
+      const term = this.normalize(this.search);
+      if (!term) return this.sponsors;
+      return this.sponsors.filter(sponsor =>
+        this.normalize(sponsor.name).includes(term)
+      );
+    }
   },
   methods: {
+    normalize(text) {
+      return (text || "")
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase();
+    },
     fetchSponsors() {
       this.$store.dispatch(`sponsor/${FETCH_SPONSORS}`).then(
         () => {

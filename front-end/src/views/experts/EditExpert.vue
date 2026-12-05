@@ -57,6 +57,27 @@
                 v-model="expert.bio"
               ></textarea>
             </div>
+            <fieldset class="form-group">
+              <legend>Animais abrangidos</legend>
+              <div
+                v-for="animal of getAnimals"
+                :key="animal._id"
+                class="form-check"
+              >
+                <input
+                  v-model="expert.animals"
+                  :value="animal._id"
+                  type="checkbox"
+                  class="form-check-input"
+                  :id="`chkExpertAnimal${animal._id}`"
+                />
+                <label
+                  class="form-check-label"
+                  :for="`chkExpertAnimal${animal._id}`"
+                  >{{ animal.name }}</label
+                >
+              </div>
+            </fieldset>
             <button type="submit" class="btn btn-outline-success btn-lg mr-2">
               <i class="fas fa-edit"></i> ATUALIZAR
             </button>
@@ -77,6 +98,7 @@
 
 <script>
 import { EDIT_EXPERT, FETCH_EXPERT } from "@/store/experts/expert.constants";
+import { FETCH_ANIMALS } from "@/store/animals/animal.constants";
 import HeaderPage from "@/components/HeaderPage.vue";
 import router from "@/router";
 import { mapGetters } from "vuex";
@@ -92,17 +114,20 @@ export default {
     };
   },
   computed: {
-    ...mapGetters("expert", ["getExpertById", "getMessage"])
+    ...mapGetters("expert", ["getExpertById", "getMessage"]),
+    ...mapGetters("animal", ["getAnimals"])
   },
   methods: {
-    update() {
-      const payload = {
-        ...this.expert,
-        animals: (this.expert.animals || []).map(animal =>
+    normalizeAnimals(expert) {
+      return {
+        ...expert,
+        animals: (expert.animals || []).map(animal =>
           typeof animal === "object" ? animal._id : animal
         )
       };
-      this.$store.dispatch(`expert/${EDIT_EXPERT}`, payload).then(
+    },
+    update() {
+      this.$store.dispatch(`expert/${EDIT_EXPERT}`, this.expert).then(
         () => {
           this.$alert(this.getMessage, "Expert atualizado!", "success");
           router.push({ name: "listExperts" });
@@ -114,16 +139,17 @@ export default {
     }
   },
   created() {
+    this.$store.dispatch(`animal/${FETCH_ANIMALS}`);
     const found = this.getExpertById(this.$route.params.expertId);
     if (found) {
-      this.expert = { ...found };
+      this.expert = this.normalizeAnimals(found);
       return;
     }
     this.$store
       .dispatch(`expert/${FETCH_EXPERT}`, this.$route.params.expertId)
       .then(
         res => {
-          this.expert = { ...res.body };
+          this.expert = this.normalizeAnimals(res.body);
         },
         err => {
           this.$alert(`${err.message}`, "Erro", "error");

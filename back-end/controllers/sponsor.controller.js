@@ -30,7 +30,7 @@ exports.get = (req, res) => {
 
 exports.getOne = (req, res) => {
     const errors = validationResult(req).array();
-    if (errors.length > 0) return res.status(406).send(errors);
+    if (errors.length > 0) return res.status(400).send(errors);
 
     Sponsor.findOne({
         _id: req.params.id
@@ -47,7 +47,7 @@ exports.getOne = (req, res) => {
 
 exports.create = (req, res) => {
     const errors = validationResult(req).array();
-    if (errors.length > 0) return res.status(406).send(errors);
+    if (errors.length > 0) return res.status(400).send(errors);
 
     checkAnimalsExist(req.body.animals, (error, exist) => {
         if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
@@ -72,7 +72,7 @@ exports.create = (req, res) => {
 
 exports.delete = (req, res) => {
     const errors = validationResult(req).array();
-    if (errors.length > 0) return res.status(406).send(errors);
+    if (errors.length > 0) return res.status(400).send(errors);
 
     Sponsor.deleteOne({
         _id: req.params.id
@@ -85,7 +85,7 @@ exports.delete = (req, res) => {
 
 exports.activate = (req, res) => {
     const errors = validationResult(req).array();
-    if (errors.length > 0) return res.status(406).send(errors);
+    if (errors.length > 0) return res.status(400).send(errors);
 
     Sponsor.updateOne({
         _id: req.params.id
@@ -102,7 +102,7 @@ exports.activate = (req, res) => {
 
 exports.deactivate = (req, res) => {
     const errors = validationResult(req).array();
-    if (errors.length > 0) return res.status(406).send(errors);
+    if (errors.length > 0) return res.status(400).send(errors);
 
     Sponsor.updateOne({
         _id: req.params.id
@@ -120,7 +120,7 @@ exports.deactivate = (req, res) => {
 
 exports.update = (req, res) => {
     const errors = validationResult(req).array();
-    if (errors.length > 0) return res.status(406).send(errors);
+    if (errors.length > 0) return res.status(400).send(errors);
 
     checkAnimalsExist(req.body.animals, (error, exist) => {
         if (error) return res.status(SponsorMessages.error.e1.http).send(SponsorMessages.error.e1);
@@ -150,7 +150,7 @@ exports.update = (req, res) => {
 
 exports.patch = (req, res) => {
     const errors = validationResult(req).array();
-    if (errors.length > 0) return res.status(406).send(errors);
+    if (errors.length > 0) return res.status(400).send(errors);
 
     const fields = ['name', 'website', 'logo', 'description', 'animals'];
     const changes = {};

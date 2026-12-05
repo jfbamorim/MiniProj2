@@ -47,6 +47,27 @@
                 v-model="sponsor.description"
               ></textarea>
             </div>
+            <fieldset class="form-group">
+              <legend>Animais patrocinados</legend>
+              <div
+                v-for="animal of getAnimals"
+                :key="animal._id"
+                class="form-check"
+              >
+                <input
+                  v-model="sponsor.animals"
+                  :value="animal._id"
+                  type="checkbox"
+                  class="form-check-input"
+                  :id="`chkSponsorAnimal${animal._id}`"
+                />
+                <label
+                  class="form-check-label"
+                  :for="`chkSponsorAnimal${animal._id}`"
+                  >{{ animal.name }}</label
+                >
+              </div>
+            </fieldset>
             <button type="submit" class="btn btn-outline-success btn-lg mr-2">
               <i class="fas fa-edit"></i> ATUALIZAR
             </button>
@@ -70,6 +91,7 @@ import {
   EDIT_SPONSOR,
   FETCH_SPONSOR
 } from "@/store/sponsors/sponsor.constants";
+import { FETCH_ANIMALS } from "@/store/animals/animal.constants";
 import HeaderPage from "@/components/HeaderPage.vue";
 import router from "@/router";
 import { mapGetters } from "vuex";
@@ -85,17 +107,20 @@ export default {
     };
   },
   computed: {
-    ...mapGetters("sponsor", ["getSponsorById", "getMessage"])
+    ...mapGetters("sponsor", ["getSponsorById", "getMessage"]),
+    ...mapGetters("animal", ["getAnimals"])
   },
   methods: {
-    update() {
-      const payload = {
-        ...this.sponsor,
-        animals: (this.sponsor.animals || []).map(animal =>
+    normalizeAnimals(sponsor) {
+      return {
+        ...sponsor,
+        animals: (sponsor.animals || []).map(animal =>
           typeof animal === "object" ? animal._id : animal
         )
       };
-      this.$store.dispatch(`sponsor/${EDIT_SPONSOR}`, payload).then(
+    },
+    update() {
+      this.$store.dispatch(`sponsor/${EDIT_SPONSOR}`, this.sponsor).then(
         () => {
           this.$alert(this.getMessage, "Sponsor atualizado!", "success");
           router.push({ name: "listSponsors" });
@@ -107,16 +132,17 @@ export default {
     }
   },
   created() {
+    this.$store.dispatch(`animal/${FETCH_ANIMALS}`);
     const found = this.getSponsorById(this.$route.params.sponsorId);
     if (found) {
-      this.sponsor = { ...found };
+      this.sponsor = this.normalizeAnimals(found);
       return;
     }
     this.$store
       .dispatch(`sponsor/${FETCH_SPONSOR}`, this.$route.params.sponsorId)
       .then(
         res => {
-          this.sponsor = { ...res.body };
+          this.sponsor = this.normalizeAnimals(res.body);
         },
         err => {
           this.$alert(`${err.message}`, "Erro", "error");

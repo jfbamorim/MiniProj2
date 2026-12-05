@@ -48,13 +48,36 @@
                 v-model="description"
               ></textarea>
             </div>
+            <fieldset class="form-group">
+              <legend>Animais patrocinados</legend>
+              <div
+                v-for="animal of getAnimals"
+                :key="animal._id"
+                class="form-check"
+              >
+                <input
+                  v-model="animals"
+                  :value="animal._id"
+                  type="checkbox"
+                  class="form-check-input"
+                  :id="`chkSponsorAnimal${animal._id}`"
+                />
+                <label
+                  class="form-check-label"
+                  :for="`chkSponsorAnimal${animal._id}`"
+                  >{{ animal.name }}</label
+                >
+              </div>
+            </fieldset>
             <button type="submit" class="btn btn-outline-success btn-lg mr-2">
-              <i class="fas fa-plus-square"></i>  ADICIONAR</button>
+              <i class="fas fa-plus-square"></i> ADICIONAR
+            </button>
             <router-link
-              :to="{name: 'listSponsors'}"
+              :to="{ name: 'listSponsors' }"
               tag="button"
               class="btn btn-outline-danger btn-lg"
-            ><i class="fas fa-window-close"></i>  CANCELAR</router-link>
+              ><i class="fas fa-window-close"></i> CANCELAR</router-link
+            >
           </form>
         </b-col>
         <b-col cols="2"></b-col>
@@ -65,6 +88,7 @@
 
 <script>
 import { ADD_SPONSOR } from "@/store/sponsors/sponsor.constants";
+import { FETCH_ANIMALS } from "@/store/animals/animal.constants";
 import HeaderPage from "@/components/HeaderPage.vue";
 import router from "@/router";
 import { mapGetters } from "vuex";
@@ -84,7 +108,8 @@ export default {
     };
   },
   computed: {
-    ...mapGetters("sponsor", ["getMessage"])
+    ...mapGetters("sponsor", ["getMessage"]),
+    ...mapGetters("animal", ["getAnimals"])
   },
   methods: {
     add() {
@@ -98,6 +123,9 @@ export default {
         }
       );
     }
+  },
+  created() {
+    this.$store.dispatch(`animal/${FETCH_ANIMALS}`);
   }
 };
 </script>

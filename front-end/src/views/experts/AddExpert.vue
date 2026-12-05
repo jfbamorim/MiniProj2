@@ -58,6 +58,27 @@
                 v-model="bio"
               ></textarea>
             </div>
+            <fieldset class="form-group">
+              <legend>Animais abrangidos</legend>
+              <div
+                v-for="animal of getAnimals"
+                :key="animal._id"
+                class="form-check"
+              >
+                <input
+                  v-model="animals"
+                  :value="animal._id"
+                  type="checkbox"
+                  class="form-check-input"
+                  :id="`chkExpertAnimal${animal._id}`"
+                />
+                <label
+                  class="form-check-label"
+                  :for="`chkExpertAnimal${animal._id}`"
+                  >{{ animal.name }}</label
+                >
+              </div>
+            </fieldset>
             <button type="submit" class="btn btn-outline-success btn-lg mr-2">
               <i class="fas fa-plus-square"></i> ADICIONAR
             </button>
@@ -77,6 +98,7 @@
 
 <script>
 import { ADD_EXPERT } from "@/store/experts/expert.constants";
+import { FETCH_ANIMALS } from "@/store/animals/animal.constants";
 import HeaderPage from "@/components/HeaderPage.vue";
 import router from "@/router";
 import { mapGetters } from "vuex";
@@ -97,7 +119,8 @@ export default {
     };
   },
   computed: {
-    ...mapGetters("expert", ["getMessage"])
+    ...mapGetters("expert", ["getMessage"]),
+    ...mapGetters("animal", ["getAnimals"])
   },
   methods: {
     add() {
@@ -111,6 +134,9 @@ export default {
         }
       );
     }
+  },
+  created() {
+    this.$store.dispatch(`animal/${FETCH_ANIMALS}`);
   }
 };
 </script>

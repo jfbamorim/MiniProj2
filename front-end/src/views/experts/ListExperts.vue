@@ -24,6 +24,21 @@
         <b-col cols="2"></b-col>
       </b-row>
 
+      <!--PESQUISA-->
+      <b-row class="mb-3">
+        <b-col cols="2"></b-col>
+        <b-col>
+          <input
+            v-model="search"
+            type="text"
+            class="form-control"
+            id="txtSearch"
+            placeholder="pesquisar por nome"
+          />
+        </b-col>
+        <b-col cols="2"></b-col>
+      </b-row>
+
       <!--TABLE-->
       <b-row>
         <b-col cols="2"></b-col>
@@ -46,7 +61,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="expert of experts" :key="expert._id">
+              <tr v-for="expert of filteredExperts" :key="expert._id">
                 <td class="pt-4">{{ expert.name }}</td>
                 <td class="pt-4">{{ expert.email }}</td>
                 <td class="pt-4">{{ expert.specialty }}</td>
@@ -99,13 +114,27 @@ export default {
   data: function() {
     return {
       experts: [],
-      sortType: 1
+      sortType: 1,
+      search: ""
     };
   },
   computed: {
-    ...mapGetters("expert", ["getExperts", "getMessage"])
+    ...mapGetters("expert", ["getExperts", "getMessage"]),
+    filteredExperts() {
+      const term = this.normalize(this.search);
+      if (!term) return this.experts;
+      return this.experts.filter(expert =>
+        this.normalize(expert.name).includes(term)
+      );
+    }
   },
   methods: {
+    normalize(text) {
+      return (text || "")
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLowerCase();
+    },
     fetchExperts() {
       this.$store.dispatch(`expert/${FETCH_EXPERTS}`).then(
         () => {

@@ -55,9 +55,10 @@ Mesma estrutura e mesmas regras de acesso dos sponsors.
 
 ## Erros que encontrei e corrigi
 
-Ao escrever os testes e a rever o código, encontrei (e corrigi só no código que é meu, sponsors e experts, sem mexer no resto do livro):
+Ao testar manualmente cada funcionalidade (Postman e browser) e a rever o código, encontrei (e corrigi só no código que é meu, sponsors e experts, sem mexer no resto do livro):
 
 - **`throw error` dentro de callbacks assíncronos**: um `throw` ali dentro não é apanhado pelo Express e podia derrubar o processo Node inteiro por uma simples falha pontual na base de dados. Troquei por uma resposta 500 normal.
 - **XSS na listagem de sponsors**: o popup de detalhes (botão VER) construía HTML por interpolação direta de `website`, `description` e nomes de animais, sem qualquer escape, e passava isso a um `innerHTML`. Um campo malicioso (ex. `<img src=x onerror=...>`) corria como código real. Corrigi com uma função de escape simples.
 - **Mutação direta do estado do Vuex**: a lista guardava a mesma referência do array do estado (`this.sponsors = this.getSponsors`) e depois ordenava-a localmente (`.sort()`), o que mutava o estado do Vuex por fora de uma mutation. Passou a copiar o array (`[...this.getSponsors]`).
 - **Referências penduradas para animais**: era possível associar a um sponsor/expert um id de animal bem formado mas inexistente, porque só se validava o formato (`isMongoId`), não a existência. Passei a confirmar a existência de cada animal antes de gravar.
+- **Código HTTP errado nos erros de validação (406 → 400)**: o livro devolve `406 Not Acceptable` sempre que o `express-validator` encontra erros, nos controladores de todas as entidades, incluindo os que copiámos para sponsors e experts. O `406` é especificamente para negociação de conteúdo (o cliente pede um formato no cabeçalho `Accept` que o servidor não consegue dar), não para dados inválidos no corpo do pedido. Troquei para `400 Bad Request` nos nossos dois controladores (`sponsor.controller.js`, `expert.controller.js`); os controladores originais do livro mantêm o `406`, por ser um erro pré-existente fora do âmbito desta entrega.
